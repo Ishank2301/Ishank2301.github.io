@@ -1,10 +1,11 @@
 # Ishank Mishra — Portfolio
 
+**[Live Demo](https://ishank2301.github.io/)**
+
+Use Node 20 or later. Run `npm ci`, then `npm run dev` for development or `npm run build` and `npm run preview` to check the production bundle. No environment variables are required. The contact form opens a draft in your email client. GitHub Actions publishes `dist/` from `main`.
+
+
 A modern, responsive personal portfolio built with **Vite + React** and deployed to GitHub Pages via an automated GitHub Actions workflow.
-
-## 🚀 Live Demo
-
-Visit the live site: [https://ishank2301.github.io/](https://ishank2301.github.io/)
 
 ---
 
@@ -31,7 +32,7 @@ Visit the live site: [https://ishank2301.github.io/](https://ishank2301.github.i
 
 - **React** – UI library
 - **Vite** – Build tool and development server
-- **Tailwind CSS** (if applicable) – Utility-first CSS framework
+- **Tailwind CSS** – Utility-first CSS framework
 - **GitHub Actions** – CI/CD for automatic deployment
 - **GitHub Pages** – Hosting platform
 
