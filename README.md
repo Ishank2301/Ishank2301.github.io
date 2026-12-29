@@ -1,5 +1,8 @@
 # Ishank Mishra — Portfolio
 
+The [AI/ML portfolio](https://ishank2301.github.io/ai-engineer-portfolio/) is a separate static build. Its four release files live in `public/ai-engineer-portfolio/`, so the regular Pages build preserves it.
+
+
 **[Live Demo](https://ishank2301.github.io/)**
 
 Use Node 20 or later. Run `npm ci`, then `npm run dev` for development or `npm run build` and `npm run preview` to check the production bundle. No environment variables are required. The contact form opens a draft in your email client. GitHub Actions publishes `dist/` from `main`.
