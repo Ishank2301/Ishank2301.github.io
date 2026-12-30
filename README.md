@@ -7,7 +7,7 @@ The React portfolio uses a FastAPI contact service with a dedicated Neon Postgre
 Only the database owner can list messages. In the Neon SQL editor, run `SELECT sent_at, name, email, message FROM inbox ORDER BY sent_at DESC`. The service sends no email. A sender may withdraw a submission before leaving the page. The next submission or health check clears messages older than 30 days. The form accepts four retained messages per address and 60 total per hour.
 
 
-The [AI/ML portfolio](https://ishank2301.github.io/ai-engineer-portfolio/) is a separate static build. Its four release files live in `public/ai-engineer-portfolio/`, so the regular Pages build preserves it.
+The [AI/ML portfolio](https://ishank2301.github.io/ai-engineer-portfolio/) opens the separately hosted full-stack application. The entry point in `public/ai-engineer-portfolio/` preserves the previous URL.
 
 
 **[Pages edition](https://ishank2301.github.io/)**
