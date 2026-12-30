@@ -1,3 +1,4 @@
+import Inbox from "./Inbox";
 import React, { useEffect, useRef, useState } from 'react'
 import {
   ArrowDownRight, ArrowUpRight, Award, Bot, BrainCircuit, Check, Code2,
@@ -439,107 +440,6 @@ function LearningTelemetry() {
 
       <em key={active}>SYNCED</em>
     </div>
-  )
-}
-
-function ContactForm({ tap }) {
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    message: ''
-  })
-
-  const [ready, setReady] = useState(false)
-
-  const update = event =>
-    setForm(current => ({
-      ...current,
-      [event.target.name]: event.target.value
-    }))
-
-  const submit = event => {
-    event.preventDefault()
-
-    tap()
-    setReady(true)
-
-    const subject = encodeURIComponent(
-      `Portfolio enquiry from ${form.name}`
-    )
-
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`
-    )
-
-    window.location.href =
-      `mailto:${profile.email}?subject=${subject}&body=${body}`
-  }
-
-  return (
-    <form
-      className="contact-form"
-      onSubmit={submit}
-    >
-      <div className="form-heading">
-        <span>
-          <i className="status-dot" /> SEND A MESSAGE
-        </span>
-
-        <small>MAIL CLIENT READY</small>
-      </div>
-
-      <label>
-        Name
-
-        <input
-          required
-          name="name"
-          value={form.name}
-          onChange={update}
-          placeholder="Your name"
-        />
-      </label>
-
-      <label>
-        Email
-
-        <input
-          required
-          type="email"
-          name="email"
-          value={form.email}
-          onChange={update}
-          placeholder="you@example.com"
-        />
-      </label>
-
-      <label>
-        Message
-
-        <textarea
-          required
-          name="message"
-          value={form.message}
-          onChange={update}
-          placeholder="Tell me a little about your idea..."
-          rows="4"
-        />
-      </label>
-
-      <button
-        className="button primary magnetic"
-        type="submit"
-      >
-        <Send size={17} /> Compose email
-      </button>
-
-      {ready && (
-        <p className="form-note">
-          Your email app should now be open with this
-          message ready to send.
-        </p>
-      )}
-    </form>
   )
 }
 
@@ -1465,7 +1365,7 @@ export default function App() {
             </div>
           </div>
 
-          <ContactForm tap={tap} />
+          <Inbox />
         </div>
       </section>
 
