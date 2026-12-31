@@ -2,175 +2,51 @@
 
 **[Live Demo](https://ishank-dev-portfolio.vercel.app/) · [API health](https://ishank-dev-portfolio.vercel.app/api/health)**
 
-The React portfolio uses a FastAPI contact service with a dedicated Neon PostgreSQL inbox. Build the client with `npm run build` after dependency installation. Copy the contents of `dist/` to `inbox/web/`. In `inbox/`, install `python -m pip install -r requirements.txt`, set a private server-side `DATABASE_URL` with TLS and run `python -m uvicorn main:app`. Visit `http://localhost:8000`. Deploy the prepared inbox directory with the FastAPI preset. Use a separate database per environment.
+The React 18 portfolio combines a filterable project showcase, an interactive terminal, a local keyword assistant and a private contact form. The project signal cycles through display text. It currently has no connection to deployment telemetry. Edit the portfolio content in `src/data/profile.ts` and the interactions in `src/App.jsx`.
 
-Only the database owner can list messages. In the Neon SQL editor, run `SELECT sent_at, name, email, message FROM inbox ORDER BY sent_at DESC`. The service sends no email. A sender may withdraw a submission before leaving the page. The next submission or health check clears messages older than 30 days. The form accepts four retained messages per address and 60 total per hour.
+## Next-stage engineering
 
+[Engineering roadmap](ROADMAP.md)
 
-The [AI/ML portfolio](https://ishank2301.github.io/ai-engineer-portfolio/) opens the separately hosted full-stack application. The entry point in `public/ai-engineer-portfolio/` preserves the previous URL.
+1. **Hardening** — Handle ambiguous inbox submissions and retire simulated status claims.
+2. **Delivery** — Test the Vercel API and GitHub Pages client together before release.
+3. **Measurement** — Compare submission reliability and mobile rendering across both origins.
+4. **Expansion** — Publish timestamped project health and source-linked answers.
 
+## Run the full application
 
-**[Pages edition](https://ishank2301.github.io/)**
+Use Node 20 or newer and npm. Run `npm run dev` after installing dependencies for local UI work. The static preview does not provide the FastAPI inbox. For contact testing, use the combined build below with a dedicated PostgreSQL database and a Python virtual environment.
 
-Use Node 20 or later. Run `npm ci`, then `npm run dev` for development or `npm run build` and `npm run preview` to check the production bundle. No environment variables are required. The deployed inbox requires the Python service below. GitHub Actions publishes `dist/` from `main`.
-
-
-A modern, responsive personal portfolio built with **Vite + React** and deployed to GitHub Pages via an automated GitHub Actions workflow.
-
----
-
-## 📋 Table of Contents
-
-- [Technologies Used](#technologies-used)
-- [Features](#features)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Local Development](#local-development)
-- [Building for Production](#building-for-production)
-- [Deployment to GitHub Pages](#deployment-to-github-pages)
-  - [Automatic Deployment (CI/CD)](#automatic-deployment-cicd)
-  - [Manual Deployment (optional)](#manual-deployment-optional)
-- [Customization](#customization)
-- [Project Structure](#project-structure)
-- [Contributing](#contributing)
-- [License](#license)
-
----
-
-## 🛠 Technologies Used
-
-- **React** – UI library
-- **Vite** – Build tool and development server
-- **Tailwind CSS** – Utility-first CSS framework
-- **GitHub Actions** – CI/CD for automatic deployment
-- **GitHub Pages** – Hosting platform
-
----
-
-## ✨ Features
-
-- Fully responsive design
-- Fast load times with Vite
-- Automatic deployment on every push to `main`
-- Clean, modern UI
-- Easy to customize and extend
-
----
-
-## 📦 Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) (v16 or later recommended)
-- npm or yarn
-
-### Installation
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Ishank2301/Ishank2301.github.io.git
-   cd Ishank2301.github.io
-
-    Install dependencies:
-    bash
-
-    npm install
-
-Local Development
-
-Start the development server with hot reload:
-bash
-
-npm run dev
-
-Open http://localhost:5173 to view it in your browser. The page will automatically reload when you make changes.
-📦 Building for Production
-
-To create an optimized production build:
-bash
-
+```sh
+npm ci
 npm run build
+python -c "import shutil; shutil.copytree('dist', 'inbox/web', dirs_exist_ok=True)"
+cd inbox
+python -m pip install -r requirements.txt
+```
 
-The output will be generated in the dist/ folder. This folder is not committed to the repository because the GitHub Actions workflow builds and deploys it automatically.
+Set `DATABASE_URL` in the server environment to a private PostgreSQL connection with TLS. The account needs permission to initialize the inbox table and its index. Start `python -m uvicorn main:app` from the inbox directory and open [localhost on port 8000](http://localhost:8000). Use that exact hostname for the local form origin check.
 
-You can preview the production build locally:
-bash
+## Verify the inbox
 
-npm run preview
+1. Check `GET /api/health` for a connected database. Use a disposable local database for tests.
+2. Send a fictional message. Confirm one row in the private database using the query below.
+3. Select **Withdraw message** before leaving the page. The one-time receipt stays in page memory. Verify that the row disappeared.
 
-🌐 Deployment to GitHub Pages
+```sql
+SELECT sent_at, name, email, message FROM inbox ORDER BY sent_at DESC
+```
 
-The site is deployed using GitHub Pages with a GitHub Actions workflow.
-Automatic Deployment (CI/CD)
+The server stores messages for owner review and sends no email. It accepts up to four retained messages per address and 60 overall per rolling hour. A submission or health check removes entries older than 30 days. Avoid putting personal data or receipts in logs.
 
-    Push the project to the main branch of your repository (Ishank2301/Ishank2301.github.io).
+## Release
 
-    In GitHub, go to Settings → Pages for the repository.
+Deploy a clean copy of `inbox/` including the freshly generated `web/` directory with the FastAPI preset on Vercel. Use separate server-side database settings for production, preview and development. Keep credentials outside the client bundle.
 
-    Under Build and deployment, set the source to GitHub Actions.
+The [Pages edition](https://ishank2301.github.io/) builds via [deploy-pages.yml](.github/workflows/deploy-pages.yml) on pushes to main or manual dispatch. This workflow publishes the Vite build only. On that hostname, `src/Inbox.tsx` sends requests to the Vercel service. Keep the Pages origin in the API allowlist and verify a form submission after either release.
 
-    The workflow .github/workflows/deploy.yml runs automatically on every push to main.
+The [AI/ML portfolio](https://ishank2301.github.io/ai-engineer-portfolio/) is hosted separately. Preserve its redirect in `public/ai-engineer-portfolio/index.html`. Leave `VITE_BASE` unset for the root site.
 
-    Once the workflow succeeds, the site will be available at https://ishank2301.github.io/.
+## Contributing
 
-    Note: The base option in vite.config.js is set to "/" for a user site. If you change the repository name, update the base accordingly.
-
-Manual Deployment (optional)
-
-If you prefer to deploy manually, you can build the project and use the gh-pages package or simply push the dist folder to the gh-pages branch. However, the automated workflow is recommended for simplicity.
-🎨 Customization
-
-To personalize the portfolio:
-
-    Edit the content in src/ (e.g., components, data files).
-
-    Update the public/ folder with your own images, favicon, etc.
-
-    Modify the styles (Tailwind classes or CSS) to change the look and feel.
-
-    Adjust the site title, description, and meta tags in index.html.
-
-📁 Project Structure
-text
-
-.
-├── public/                 # Static assets
-├── src/                    # React components and styles
-│   ├── assets/             # Images, fonts, etc.
-│   ├── components/         # Reusable UI components
-│   ├── App.jsx             # Main application component
-│   └── main.jsx            # Entry point
-├── .github/workflows/      # GitHub Actions deployment workflow
-├── vite.config.js          # Vite configuration
-├── package.json            # Dependencies and scripts
-└── README.md               # Project documentation
-
-🤝 Contributing
-
-Contributions are welcome! If you have suggestions or improvements:
-
-    Fork the repository.
-
-    Create a feature branch (git checkout -b feature/your-feature).
-
-    Commit your changes (git commit -m 'Add some feature').
-
-    Push to the branch (git push origin feature/your-feature).
-
-    Open a Pull Request.
-
-📄 License
-
-This project is open source and available under the MIT License.
-💬 Contact
-
-Created by Ishank Mishra.
-Feel free to reach out via GitHub or LinkedIn (if applicable).
-text
-
-
----
-
-Simply copy the entire block above and paste it into your `README.md` file. You can remove or adjust sections like the "Technologies Used" or "License" as needed to match your actual project. If you don't have a `LICENSE` file, feel free to omit that section.
-
+Keep public profile details in the data file. Check navigation, keyboard access, mobile layout and the inbox flow before opening a pull request. Include screenshots for visual changes and omit private messages.
