@@ -53,7 +53,7 @@ def setup():
 async def limit(request: Request, call_next):
     if request.method == "POST":
         origin = request.headers.get("origin")
-        if origin not in (pages, "https://" + request.headers.get("host", ""), "http://localhost:8000"):
+        if not origin or origin not in (pages, "https://" + request.headers.get("host", ""), os.getenv("LOCAL_ORIGIN", "http://localhost:8000") if not os.getenv("VERCEL") else None):
             return Response(status_code=403)
         if not request.headers.get("content-type", "").startswith("application/json") or len(await request.body()) > 16384:
             return Response(status_code=413)

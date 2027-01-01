@@ -52,3 +52,11 @@ The [AI/ML portfolio](https://ishank2301.github.io/ai-engineer-portfolio/) is ho
 ## Contributing
 
 Keep public profile details in the data file. Check navigation, keyboard access, mobile layout and the inbox flow before opening a pull request. Include screenshots for visual changes and omit private messages.
+
+## Phase 2 operations
+
+Set POSTGRES_PASSWORD to a random alphanumeric local value. Run `docker compose up -d --build --wait app` then `docker compose --profile test run --build --rm browser`. Open http://localhost:8000. The local database is disposable and resets on shutdown. Stop with `docker compose down -v`.
+
+CI builds the client from the lockfile, validates the release allowlist and exercises contact, withdrawal and browser behavior. Run `python checks/release.py release` after compiling to reproduce the combined artifact. The manual preview job uses GitHub environment preview, variables VERCEL_ORG_ID and VERCEL_PROJECT_ID and secret VERCEL_TOKEN. An authenticated local Vercel CLI can deploy the same release directory without a CI token.
+
+Verify an isolated preview with a synthetic submission and withdrawal. Stage the same files with production environment settings and check health before aliasing. Promote the previous Vercel URL for rollback, retaining the compatible inbox schema. Restore a prior Pages artifact independently if applicable. Never include an environment file in the artifact.

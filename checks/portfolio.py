@@ -1,12 +1,13 @@
+import os
 from playwright.sync_api import sync_playwright, expect
 import secrets
 
-URL = 'https://ishank-dev-portfolio.vercel.app/'
+URL = os.environ.get('SITE', 'https://ishank-dev-portfolio.vercel.app/')
 
 
 def test_contact():
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(channel='chrome', headless=True)
+        browser = pw.chromium.launch(channel=os.getenv('BROWSER_CHANNEL'), headless=True)
         page = browser.new_page(viewport={'width': 390, 'height': 820}, reduced_motion='reduce')
         page.set_default_timeout(60000)
         expect.set_options(timeout=30000)

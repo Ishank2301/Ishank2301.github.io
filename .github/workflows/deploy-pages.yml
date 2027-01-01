@@ -1,53 +1,81 @@
-name: Deploy portfolio to GitHub Pages
-
-on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-
+name: Portfolio delivery
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 25
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build site
-        run: npm run build
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          node-version: 24
+      - uses: actions/setup-python@v5
         with:
-          path: ./dist
-
+          python-version: "3.12"
+      - name: Check and compile client
+        run: |
+          npm ci
+          npx --yes --package eslint@9 eslint --no-config-lookup --parser-options '{"ecmaFeatures":{"jsx":true}}' --rule 'no-dupe-keys:error' --rule 'no-unreachable:error' 'src/**/*.jsx'
+          npm run build
+      - name: Validate Python and release boundaries
+        run: |
+          pip install -r inbox/requirements.txt httpx ruff
+          ruff check --select E9,F63,F7,F82 inbox checks
+          python checks/release.py release
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+      - name: Exercise disposable inbox and mobile client
+        run: |
+          docker compose up -d --build --wait app
+          docker compose exec -T -w /tmp db pg_isready -U postgres
+          docker compose run --rm --user root --no-deps -v "$PWD/inbox/test_inbox.py:/app/test_inbox.py:ro" app sh -ec 'pip install httpx && TEST_DATABASE_URL="$DATABASE_URL" python -m unittest test_inbox'
+          SITE=http://localhost:8000 python checks/contract.py
+          docker compose --profile test run --build --rm browser
+      - if: always()
+        run: docker compose down -v
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inbox
+          path: release/
+          retention-days: 14
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
   deploy:
-    needs: build
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment: github-pages
+    concurrency: pages
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - run: pip install httpx
+      - name: Check existing API compatibility before publishing the client
+        run: SITE=https://ishank-dev-portfolio.vercel.app python checks/contract.py
+      - uses: actions/deploy-pages@v4
+  preview:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: preview
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: inbox
+          path: release
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: release
+        env:
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          test -n "$VERCEL_TOKEN" && test -n "$VERCEL_PROJECT_ID" && test -n "$VERCEL_ORG_ID" || exit 1
+          npx --yes vercel@69.11.0 deploy --yes --token "$VERCEL_TOKEN"
