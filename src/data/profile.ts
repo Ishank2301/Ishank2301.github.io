@@ -44,10 +44,10 @@ export const projects = [
     name: 'Aizen-GPT',
     kind: 'GPT built from scratch',
     number: '01',
-    href: 'https://github.com/Ishank2301',
+    href: 'https://github.com/Ishank2301/Aizen-gpt',
     stack: ['Python', 'PyTorch', 'Transformers', 'BPE'],
     thumbnail: '/projects/aizen-gpt.svg',
-    impact: 'A GPT-style language model built end-to-end, from neural-network primitives and attention blocks to a custom tokenizer, KV cache, and training loop.',
+    impact: 'A GPT-style model built with PyTorch, a custom tokenizer, attention blocks and a training loop.',
     accent: 'violet'
     , category: 'ML'
   },
@@ -55,32 +55,32 @@ export const projects = [
     name: 'TechMart AI Support',
     kind: 'Multi-agent support platform',
     number: '02',
-    href: 'https://github.com/Ishank2301',
+    href: 'https://github.com/Ishank2301/Multi-AI-Agent-Customer-Support',
     stack: ['FastAPI', 'Next.js', 'LangChain', 'FAISS'],
     thumbnail: '/projects/techmart-support.svg',
-    impact: 'Five specialist support agents, RAG-grounded answers, JWT auth, persistent chats, and ticket escalation across email and WhatsApp.',
+    impact: 'TechMart routes support questions and tracks sessions. Retrieval is disabled in the lightweight deployment.',
     accent: 'cyan'
     , category: 'Full Stack'
   },
   {
     name: 'Job Application Agent',
-    kind: 'Autonomous job search',
+    kind: 'Résumé keyword matching',
     number: '03',
-    href: 'https://github.com/Ishank2301',
-    stack: ['LangGraph', 'LangChain', 'Ollama', 'Streamlit'],
+    href: 'https://github.com/Ishank2301/Job-Agent',
+    stack: ['Python', 'FastAPI', 'PostgreSQL'],
     thumbnail: '/projects/job-agent.svg',
-    impact: 'An autonomous workflow that gathers listings, scores semantic fit, finds recruiter contacts, and coordinates the process with local LLMs.',
+    impact: 'Job Agent compares job descriptions with résumé sections using a Python scorer. The hosted tool does not submit applications.',
     accent: 'coral'
     , category: 'RAG'
   },
   {
     name: 'MediAgent',
-    kind: 'AI medical assistant',
+    kind: 'Private appointment planner',
     number: '04',
     href: 'https://github.com/Ishank2301/MediAgent',
-    stack: ['FastAPI', 'Gemini API', 'React', 'SQLite'],
+    stack: ['FastAPI', 'React', 'PostgreSQL'],
     thumbnail: '/projects/mediagent.svg',
-    impact: 'A full-stack medical assistant with persistent chat, symptom triage, drug-interaction checks, appointment reminders, and adherence tracking.',
+    impact: 'MediAgent is an owner-only planner for fictional records with PostgreSQL storage. Gemini and scheduled reminders are disabled in the hosted demo.',
     accent: 'lime'
     , category: 'Agentic AI'
   }

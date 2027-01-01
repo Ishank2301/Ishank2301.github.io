@@ -6,11 +6,13 @@ The same React site reaches its inbox through two paths. The Vercel client uses 
 
 ## Phase 1 · Immediate hardening and technical debt
 
-- [ ] Replace the rotating operational claims in `LiveProjectSignal` in `src/App.jsx` with project facts from `src/data/profile.ts`. Label the local keyword assistant clearly. Check answers against the linked project READMEs, especially the current scope of MediAgent.
-- [ ] Add a client submission identifier in `src/Inbox.tsx` and enforce idempotent inserts in `inbox/main.py`. A timeout after a committed insert must leave the sender able to retry and withdraw the original message.
-- [ ] Split retention work out of the health probe. Run an idempotent scheduled purge and keep readiness read-only. Update the form notice and README together when the policy changes.
+- [x] Replace the rotating operational claims in `LiveProjectSignal` in `src/App.jsx` with project facts from `src/data/profile.ts`. Label the local keyword assistant clearly. Check answers against the linked project READMEs, especially the current scope of MediAgent.
+- [x] Add a client submission identifier in `src/Inbox.tsx` and enforce idempotent inserts in `inbox/main.py`. A timeout after a committed insert must leave the sender able to retry and withdraw the original message.
+- [x] Split retention work out of the health probe. Run an idempotent scheduled purge and keep readiness read-only. Update the form notice and README together when the policy changes.
 
 **Acceptance** — Simulate a response lost after a commit. A retry creates no duplicate, withdrawal removes one message and a second request cannot delete an unrelated message. A health check leaves table contents unchanged after the change.
+
+**Phase 1 verification** — Retrying one submission reuses its receipt. The scheduled purge is separate from readiness. See `inbox/test_inbox.py` for the PostgreSQL regression suite.
 
 ## Phase 2 · Production infrastructure and CI/CD
 

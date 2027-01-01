@@ -238,7 +238,7 @@ function PortfolioAssistant({ tap }) {
   const [messages, setMessages] = useState([
     {
       from: 'bot',
-      text: 'Hello! Ask about Ishank’s AI work, projects, or tech stack.'
+      text: 'I match keywords locally. Ask about MediAgent, TechMart, DeepReview or skills.'
     }
   ])
 
@@ -254,34 +254,13 @@ function PortfolioAssistant({ tap }) {
     let answer =
       'Ishank builds agentic AI products, RAG systems, and thoughtful full-stack experiences. Ask about MediAgent, DeepReview-AI, or the tech stack.'
 
-    if (
-      lower.includes('skill') ||
-      lower.includes('stack') ||
-      lower.includes('tech')
-    ) {
-      answer =
-        'His core stack includes LangGraph, CrewAI, LangChain, PyTorch, FastAPI, React, FAISS, and PostgreSQL.'
-    }
-
-    if (lower.includes('medi')) {
-      answer =
-        'MediAgent is a full-stack AI medical assistant for persistent chat, symptom triage, drug-interaction checks, reminders, and adherence tracking.'
-    }
-
-    if (
-      lower.includes('project') ||
-      lower.includes('work')
-    ) {
-      answer =
-        'Highlights include Aizen-GPT, TechMart AI Support, Job Application Agent, and MediAgent.'
-    }
-
-    if (
-      lower.includes('contact') ||
-      lower.includes('email')
-    ) {
-      answer = `You can reach Ishank at ${profile.email}.`
-    }
+    const match = projects.find(project =>
+      lower.includes(project.name.toLowerCase().split(/[ -]/)[0]))
+    if (match) answer = match.impact
+    else if (lower.includes('deepreview')) answer = 'DeepReview checks JavaScript and TypeScript snippets. Workspace review runs in VS Code.'
+    else if (/contact|email/.test(lower)) answer = 'You can reach Ishank at ' + profile.email
+    else if (/skill|stack|tech/.test(lower)) answer = skillGroups.map(group => group.skills.join(', ')).join('. ')
+    else if (/project|work/.test(lower)) answer = projects.map(project => project.name).join(' · ')
 
     setMessages(current => [
       ...current,
@@ -305,7 +284,7 @@ function PortfolioAssistant({ tap }) {
           <div className="assistant-title">
             <span className="status-dot" />
 
-            Portfolio guide
+            Local keyword guide
 
             <button
               aria-label="Close assistant"
@@ -357,49 +336,18 @@ function PortfolioAssistant({ tap }) {
         aria-label="Open portfolio assistant"
       >
         <Bot size={19} />
-        <span>Ask Ishank's AI</span>
+        <span>Project guide</span>
       </button>
     </div>
   )
 }
 
-function LiveProjectSignal({ filter }) {
-  const signals = [
-    'embedding vectors aligned',
-    'agent routing active',
-    'inference trace stable',
-    'retrieval index synced'
-  ]
-
-  const [index, setIndex] = useState(0)
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setIndex(current => (current + 1) % signals.length)
-    }, 2400)
-
-    return () => window.clearInterval(timer)
-  }, [])
-
+function ProjectFacts({ filter }) {
+  const entries = projects.filter(p => filter === 'All' || p.category === filter)
   return (
     <div className="project-live-signal">
-      <span>
-        <i className="status-dot" /> LIVE BUILD SIGNAL
-      </span>
-
-      <b key={index}>
-        {filter === 'All'
-          ? signals[index]
-          : `${filter.toLowerCase()} systems in focus`}
-      </b>
-
-      <div className="signal-bars">
-        <i />
-        <i />
-        <i />
-        <i />
-        <i />
-      </div>
+      <span>PROJECT INDEX</span>
+      <b>{entries.map(p => p.name).join(' · ') || 'No matching projects'}</b>
     </div>
   )
 }
@@ -424,7 +372,7 @@ function LearningTelemetry() {
   return (
     <div className="learning-telemetry">
       <span>
-        <i className="status-dot" /> LEARNING TELEMETRY
+        <i className="status-dot" /> LEARNING TOPICS
       </span>
 
       <div>
@@ -438,7 +386,7 @@ function LearningTelemetry() {
         ))}
       </div>
 
-      <em key={active}>SYNCED</em>
+      <em key={active}>NOTES</em>
     </div>
   )
 }
@@ -889,7 +837,7 @@ export default function App() {
           ))}
         </div>
 
-        <LiveProjectSignal
+        <ProjectFacts
           filter={activeFilter}
         />
 

@@ -1,1 +1,9 @@
-{"framework":"fastapi"}
+{
+  "framework": "fastapi",
+  "crons": [
+    {
+      "path": "/api/maintenance",
+      "schedule": "0 3 * * *"
+    }
+  ]
+}

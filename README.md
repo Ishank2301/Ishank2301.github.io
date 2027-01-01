@@ -2,7 +2,7 @@
 
 **[Live Demo](https://ishank-dev-portfolio.vercel.app/) · [API health](https://ishank-dev-portfolio.vercel.app/api/health)**
 
-The React 18 portfolio combines a filterable project showcase, an interactive terminal, a local keyword assistant and a private contact form. The project signal cycles through display text. It currently has no connection to deployment telemetry. Edit the portfolio content in `src/data/profile.ts` and the interactions in `src/App.jsx`.
+The React 18 portfolio combines a filterable project showcase, an interactive terminal, a local keyword assistant and a private contact form. The project index follows the selected category. The guide matches keywords locally against the same profile data. Edit the portfolio content in `src/data/profile.ts` and the interactions in `src/App.jsx`.
 
 ## Next-stage engineering
 
@@ -37,7 +37,9 @@ Set `DATABASE_URL` in the server environment to a private PostgreSQL connection 
 SELECT sent_at, name, email, message FROM inbox ORDER BY sent_at DESC
 ```
 
-The server stores messages for owner review and sends no email. It accepts up to four retained messages per address and 60 overall per rolling hour. A submission or health check removes entries older than 30 days. Avoid putting personal data or receipts in logs.
+The server stores messages for owner review and sends no email. It accepts up to four retained messages per address and 60 overall per rolling hour. A daily Vercel cron at 03:00 UTC calls `/api/maintenance` to remove messages older than 30 days. Configure a random `CRON_SECRET` server-side. Health checks are read-only. Retries of unchanged drafts reuse a random withdrawal receipt held in page memory.
+
+For a regression test, install HTTPX in the Python environment and set `TEST_DATABASE_URL` to a disposable PostgreSQL instance with schema creation rights. Run `python -m unittest test_inbox` in `inbox/` after the frontend build. Avoid putting personal data or receipts in logs.
 
 ## Release
 
