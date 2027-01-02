@@ -17,7 +17,7 @@ jobs:
       - name: Check and compile client
         run: |
           npm ci
-          npx --yes --package eslint@9 eslint --no-config-lookup --parser-options '{"ecmaFeatures":{"jsx":true}}' --rule 'no-dupe-keys:error' --rule 'no-unreachable:error' 'src/**/*.jsx'
+          npx --yes --package eslint@9.39.5 eslint --ext .jsx --no-config-lookup --parser-options '{"ecmaFeatures":{"jsx":true}}' --rule 'no-dupe-keys:error' --rule 'no-unreachable:error' 'src/**/*.jsx'
           npm run build
       - name: Validate Python and release boundaries
         run: |
@@ -32,7 +32,7 @@ jobs:
           docker compose run --rm --user root --no-deps -v "$PWD/inbox/test_inbox.py:/app/test_inbox.py:ro" app sh -ec 'pip install httpx && TEST_DATABASE_URL="$DATABASE_URL" python -m unittest test_inbox'
           SITE=http://localhost:8000 python checks/contract.py
           docker compose --profile test run --build --rm browser
-      - if: always()
+      - if: always() && env.POSTGRES_PASSWORD != ''
         run: docker compose down -v
       - uses: actions/upload-artifact@v4
         with:
