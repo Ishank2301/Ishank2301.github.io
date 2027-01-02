@@ -1,5 +1,13 @@
 name: Portfolio delivery
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      promote:
+        description: Promote the verified release to production
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -43,8 +51,8 @@ jobs:
         with:
           path: dist
   deploy:
-    needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [verify, delivery]
+    if: always() && needs.verify.result == 'success' && (github.event_name == 'push' || (inputs.promote && needs.delivery.result == 'success')) && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -58,12 +66,19 @@ jobs:
       - name: Check existing API compatibility before publishing the client
         run: SITE=https://ishank-dev-portfolio.vercel.app python checks/contract.py
       - uses: actions/deploy-pages@v4
-  preview:
+  delivery:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
-    environment: preview
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    environment: ${{ inputs.promote && 'production' || 'preview' }}
+    concurrency: web-delivery
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: inbox
@@ -71,11 +86,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - working-directory: release
+      - run: npm install --global vercel@69.11.0
+      - name: Verify isolated preview before optional promotion
+        run: python ops/deliver.py
         env:
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          test -n "$VERCEL_TOKEN" && test -n "$VERCEL_PROJECT_ID" && test -n "$VERCEL_ORG_ID" || exit 1
-          npx --yes vercel@69.11.0 deploy --yes --token "$VERCEL_TOKEN"
+          PROMOTE: ${{ inputs.promote }}

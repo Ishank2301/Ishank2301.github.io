@@ -60,3 +60,7 @@ Set POSTGRES_PASSWORD to a random alphanumeric local value. Run `docker compose 
 CI builds the client from the lockfile, validates the release allowlist and exercises contact, withdrawal and browser behavior. Run `python checks/release.py release` after compiling to reproduce the combined artifact. The manual preview job uses GitHub environment preview, variables VERCEL_ORG_ID and VERCEL_PROJECT_ID and secret VERCEL_TOKEN. An authenticated local Vercel CLI can deploy the same release directory without a CI token.
 
 Verify an isolated preview with a synthetic submission and withdrawal. Stage the same files with production environment settings and check health before aliasing. Promote the previous Vercel URL for rollback, retaining the compatible inbox schema. Restore a prior Pages artifact independently if applicable. Never include an environment file in the artifact.
+
+### Verified delivery workflow
+
+Run the workflow on the default branch. Dispatch builds a protected preview after tests pass. Select the promotion input only for a production release. The delivery job uses the same tested artifact, checks the preview, stages production without moving the alias, verifies readiness and promotes the candidate. Set VERCEL_PROJECT_ID and VERCEL_ORG_ID as GitHub variables and provide a scoped VERCEL_TOKEN secret through the selected preview or production environment. These credentials are unnecessary for pull-request checks. If a release must be reversed, promote the previous verified deployment with its compatible storage settings.

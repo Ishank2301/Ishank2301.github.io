@@ -16,11 +16,13 @@ The same React site reaches its inbox through two paths. The Vercel client uses 
 
 ## Phase 2 · Production infrastructure and CI/CD
 
-- [ ] Use a multi-stage Dockerfile with a locked npm build and a non-root Python runtime that copies `dist/` into the service’s web directory. Add Docker Compose for PostgreSQL, a health-checked service and browser tests. Initialize a disposable database on every CI run.
-- [ ] Extend the GitHub Actions workflow in `.github/workflows/deploy-pages.yml` with client linting, Python linting, API tests and `npm run build`. Add an independent Vercel preview job. Validate preflight and POST from the Pages origin as well as same-origin requests. Keep database credentials on trusted server jobs.
+- [x] Use a multi-stage Dockerfile with a locked npm build and a non-root Python runtime that copies `dist/` into the service’s web directory. Add Docker Compose for PostgreSQL, a health-checked service and browser tests. Initialize a disposable database on every CI run.
+- [x] Extend the GitHub Actions workflow in `.github/workflows/deploy-pages.yml` with client linting, Python linting, API tests and `npm run build`. Add an independent Vercel preview job. Validate preflight and POST from the Pages origin as well as same-origin requests. Keep database credentials on trusted server jobs.
 - [ ] Publish the API before the Pages client when changing the protocol. Test compatibility with the previous client. Verify the nested AI portfolio redirect, then promote the new Pages artifact. Rehearse reverting each surface independently.
 
 **Acceptance** — Both origins pass send and withdrawal with isolated test data. A disallowed origin cannot submit. A failed API check prevents publishing a dependent client.
+
+**Phase 2 verification** — The combined service and Pages workflow passed the inbox contract against an isolated database. The previous client payload still works. The live nested Pages path redirected successfully. An independent production rollback drill remains outstanding.
 
 ## Phase 3 · Observability and benchmarking
 
